@@ -11,7 +11,7 @@
 class UnitCard(override val name: String,
                val range: String,
                val force: Int
-              ) extends Card {
+              ) extends AbstractCard {
 
   /**
    * Returns a string representation of the card,

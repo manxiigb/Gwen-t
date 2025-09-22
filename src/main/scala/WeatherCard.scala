@@ -11,7 +11,7 @@
  */
 class WeatherCard(override val name: String,
                   val power: String
-                 ) extends Card {
+                 ) extends AbstractCard {
 
   /**
    * Returns a string representation of the weather card,
