@@ -7,7 +7,7 @@
  * It extends the generic `Card` trait, specializing it for weather-type cards.
  *
  * @param name   the name of the weather card (e.g., "Rain", "Frost", "Storm")
- * @param power  the power or effect description of the weather (e.g., "reduce ranged attack")
+ * @param power  the power or effect description of the weather (e.g.,"reduce ranged attack")
  */
 class WeatherCard(override val name: String,
                   val power: String

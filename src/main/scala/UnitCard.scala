@@ -4,7 +4,7 @@
  * A `UnitCard` has a name, an attack range, and a force (strength).
  * It extends the generic `Card` trait, providing a specific type of card.
  *
- * @param name   the name of the unit card (e.g., "Archer", "Knight")
+ * @param name   the name of the unit card (e.g., "Archer", "Mage")
  * @param range  the range of the unit (e.g., "melee", "ranged")
  * @param force  the attack force or strength value of the unit
  */
