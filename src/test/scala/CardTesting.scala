@@ -18,7 +18,7 @@ class CardTesting extends FunSuite {
    *  - Wrong values do not match (`assertNotEquals` cases)
    */
   test("UnitCard test constructor") {
-    val Card1 = new UnitCard("Berserker", "Melee", 18)
+    val Card1 = new MeleeCard("Berserker", 18)
 
     // Expected values
     assertEquals(Card1.name, "Berserker")

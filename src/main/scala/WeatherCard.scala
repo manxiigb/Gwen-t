@@ -11,8 +11,11 @@
  */
 class WeatherCard(override val name: String,
                   val power: String
-                 ) extends AbstractCard {
+                 ) extends Card{
 
+  override def play(board: Board): Unit = {
+    board.playInWeather(this)
+  }
   /**
    * Returns a string representation of the weather card,
    * showing its name and power/effect.

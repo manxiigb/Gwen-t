@@ -25,8 +25,8 @@ class PlayerTesting extends FunSuite {
    *  - Deck and hand contain the expected initial cards
    */
   test("player class constructor") {
-    val card1 = new UnitCard("Warrior", "Melee", 10)
-    val card2 = new UnitCard("Archer", "Ranged", 7)
+    val card1 = new MeleeCard("Warrior", 10)
+    val card2 = new SiegeCard("Archer", 7)
     val card3 = new WeatherCard("Rain", "Slows")
     val card4 = new WeatherCard("Foggy", "Vision")
 
@@ -56,8 +56,8 @@ class PlayerTesting extends FunSuite {
    * with the same known state.
    */
   override def beforeEach(context: BeforeEach): Unit = {
-    val card1 = new UnitCard("Warrior", "Melee", 10)
-    val card2 = new UnitCard("Archer", "Ranged", 7)
+    val card1 = new MeleeCard("Warrior", 10)
+    val card2 = new RangedCard("Archer",  7)
     val card3 = new WeatherCard("Rain", "Slows")
     val card4 = new WeatherCard("Foggy", "Vision")
 
@@ -83,8 +83,8 @@ class PlayerTesting extends FunSuite {
     val newDeck = new ArrayBuffer[Card]()
     val newHand = new ArrayBuffer[Card]()
 
-    val card1 = new UnitCard("Warrior", "Melee", 10)
-    val card2 = new UnitCard("Archer", "Ranged", 7)
+    val card1 = new MeleeCard("Warrior", 10)
+    val card2 = new RangedCard("Archer", 7)
     val card3 = new WeatherCard("Rain", "Slows")
     val card4 = new WeatherCard("Foggy", "Vision")
 
@@ -107,8 +107,8 @@ class PlayerTesting extends FunSuite {
    *  - Once empty, the hand contains all cards
    */
   test("player steals card on empty deck") {
-    val card1 = new UnitCard("Warrior", "Melee", 10)
-    val card2 = new UnitCard("Archer", "Ranged", 7)
+    val card1 = new MeleeCard("Warrior", 10)
+    val card2 = new RangedCard("Archer", 7)
     val card3 = new WeatherCard("Rain", "Slows")
     val card4 = new WeatherCard("Foggy", "Vision")
 
@@ -152,7 +152,7 @@ class PlayerTesting extends FunSuite {
    *  - Player1.hand remains unchanged
    */
   test("player plays card on empty hand") {
-    val card2 = new UnitCard("Archer", "Ranged", 7)
+    val card2 = new RangedCard("Archer", 7)
     val card4 = new WeatherCard("Foggy", "Vision")
 
     Player1.play(card2)
