@@ -4,13 +4,11 @@ import scala.collection.mutable.ArrayBuffer
  * Represents a player in a card game.
  *
  * @param name    the name of the player
- * @param section the section or group the player belongs to
  * @param gems    number of gems (could be a score, currency, or resource)
  * @param deck    the player's deck of cards (cards yet to be drawn/played)
  * @param hand    the cards currently in the player's hand (available to play)
  */
 class Player(val name: String,
-             var section: String,
              var gems: Int,
              var deck: ArrayBuffer[Card],
              var hand: ArrayBuffer[Card]) {
@@ -20,12 +18,16 @@ class Player(val name: String,
    *
    * The method checks if the card `c` is in the hand and if the hand is not empty.
    * If both conditions are true, the card is removed from the hand.
+   * And played in the board
    *
    * @param c the card the player wants to play
+   * @param b the board the player plays
    */
-  def play(c: Card): Unit = {
-    if (hand.contains(c) && hand.nonEmpty) then
+  def play(c: Card, b: Board): Unit = {
+    if (hand.contains(c) && hand.nonEmpty) then {
       hand -= c
+      b.playIn(c)
+    }
   }
 
   /**

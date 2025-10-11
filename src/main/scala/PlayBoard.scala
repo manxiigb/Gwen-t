@@ -39,8 +39,8 @@ class PlayBoard extends Board {
    *
    * @param uc the unit card to play
    */
-  override def playIn(uc: AbstractUnitCard): Unit = {
-    uc.play(this)
+  override def playIn(c: Card): Unit = {
+    c.play(this)
   }
 
   /**
@@ -65,9 +65,17 @@ class PlayBoard extends Board {
   override def playInSiegeZone(sc: SiegeCard): Unit = siegeZone += sc
 
   /**
-   * Play a weather card in the weather zone.
+   * Plays a weather card in the weather zone.
    *
-   * @param w the weather card to place in the weather zone
+   * If the weather zone is currently empty, the given card is placed in it.
+   * Otherwise, the action is rejected and a message is displayed indicating
+   * that a weather card is already in play.
+   *
+   * @param w the weather card to be placed in the weather zone
    */
-  override def playInWeather(w: WeatherCard): Unit = weatherZone += w
+  override def playInWeather(w: WeatherCard): Unit =
+    if weatherZone.isEmpty then
+      weatherZone += w
+    else
+      println("There is already a weather card!")
 }

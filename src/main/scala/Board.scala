@@ -14,9 +14,9 @@ trait Board {
    * implementation typically uses double dispatch to call the correct
    * zone-specific method (melee, ranged, siege) based on the card type.
    *
-   * @param uc the unit card to play (MeleeCard, RangedCard, SiegeCard)
+   * @param c the unit card to play (MeleeCard, RangedCard, SiegeCard)
    */
-  def playIn(uc: AbstractUnitCard): Any
+  def playIn(c: Card): Any
 
   /**
    * Play a melee card in the melee zone of the board.

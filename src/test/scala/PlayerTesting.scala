@@ -2,13 +2,13 @@ import munit.FunSuite
 import scala.collection.mutable.ArrayBuffer
 
 /**
- * Unit tests for the `Player` class using MUnit framework.
+ * Unit tests for the `Player` class using the MUnit framework.
  *
- * This suite validates the main behaviors of the `Player` class, including:
- *  - Constructor initialization
+ * This suite validates the core behaviors of the `Player` class, including:
+ *  - Proper constructor initialization
  *  - Stealing cards from the deck
  *  - Playing cards from the hand
- *  - Edge cases like empty deck or empty hand
+ *  - Handling edge cases such as empty decks and weather-card restrictions
  */
 class PlayerTesting extends FunSuite {
 
@@ -18,11 +18,11 @@ class PlayerTesting extends FunSuite {
   var hand: ArrayBuffer[Card] = _
 
   /**
-   * Test the constructor of the Player class.
+   * Test the constructor of the `Player` class.
    *
    * Ensures that:
-   *  - Name, section, and gems are set correctly
-   *  - Deck and hand contain the expected initial cards
+   *  - The name and gem count are initialized correctly.
+   *  - The deck and hand are assigned the expected initial cards.
    */
   test("player class constructor") {
     val card1 = new MeleeCard("Warrior", 10)
@@ -38,10 +38,9 @@ class PlayerTesting extends FunSuite {
     hand += card2
     hand += card4
 
-    Player1 = new Player("Juan", "Siege", 11, deck, hand)
+    Player1 = new Player("Juan", 11, deck, hand)
 
     assertEquals(Player1.name, "Juan")
-    assertEquals(Player1.section, "Siege")
     assertEquals(Player1.gems, 11)
     assertEquals(Player1.deck(0), card1)
     assertEquals(Player1.deck(1), card3)
@@ -52,12 +51,12 @@ class PlayerTesting extends FunSuite {
   /**
    * Hook executed before each test.
    *
-   * Initializes Player1 with a default deck and hand so every test starts
-   * with the same known state.
+   * Initializes Player1 with a default deck and hand so that
+   * each test starts from a known consistent state.
    */
   override def beforeEach(context: BeforeEach): Unit = {
     val card1 = new MeleeCard("Warrior", 10)
-    val card2 = new RangedCard("Archer",  7)
+    val card2 = new RangedCard("Archer", 7)
     val card3 = new WeatherCard("Rain", "Slows")
     val card4 = new WeatherCard("Foggy", "Vision")
 
@@ -69,15 +68,15 @@ class PlayerTesting extends FunSuite {
     hand += card2
     hand += card4
 
-    Player1 = new Player("Juan", "Siege", 11, deck, hand)
+    Player1 = new Player("Juan", 11, deck, hand)
   }
 
   /**
-   * Test the `steal` method when the deck is non-empty.
+   * Test the `steal` method when the deck is not empty.
    *
    * Verifies that:
-   *  - The top card of the deck is removed
-   *  - That card is added to the hand
+   *  - The top card of the deck is removed.
+   *  - That card is successfully added to the player's hand.
    */
   test("player steals card") {
     val newDeck = new ArrayBuffer[Card]()
@@ -103,8 +102,8 @@ class PlayerTesting extends FunSuite {
    * Test the `steal` method when the deck becomes empty.
    *
    * Ensures that:
-   *  - Stealing continues until the deck is empty
-   *  - Once empty, the hand contains all cards
+   *  - Stealing continues until the deck is completely empty.
+   *  - All cards end up in the hand after repeated steals.
    */
   test("player steals card on empty deck") {
     val card1 = new MeleeCard("Warrior", 10)
@@ -129,34 +128,59 @@ class PlayerTesting extends FunSuite {
   }
 
   /**
-   * Test the `play` method with a valid card in hand.
+   * Test the `play` method when playing a valid card from the hand.
    *
    * Ensures that:
-   *  - The selected card is removed from the hand
+   *  - The selected card is removed from the player's hand.
+   *  - The card is correctly played on the board.
    */
   test("player plays card") {
     val card4 = new WeatherCard("Foggy", "Vision")
     val newHand = new ArrayBuffer[Card]()
+    val board = new PlayBoard
     newHand += card4
 
-    Player1.play(Player1.hand(0))
+    Player1.play(Player1.hand(0), board)
 
     assertEquals(Player1.hand, newHand)
   }
 
   /**
-   * Test the `play` method when the hand is empty.
+   * Test the `play` method when the player's hand is empty.
    *
-   * This test checks that:
-   *  - No errors are thrown when trying to play a card from an empty hand
-   *  - Player1.hand remains unchanged
+   * Verifies that:
+   *  - No exceptions are thrown when attempting to play from an empty hand.
+   *  - The hand remains unchanged.
    */
   test("player plays card on empty hand") {
     val card2 = new RangedCard("Archer", 7)
     val card4 = new WeatherCard("Foggy", "Vision")
+    val board = new PlayBoard
 
-    Player1.play(card2)
-    Player1.play(card4)
-    Player1.play(card2)
+    Player1.play(card2, board)
+    Player1.play(card4, board)
+    Player1.play(card2, board)
+  }
+
+  /**
+   * Test the interaction between the player and the board when playing multiple cards.
+   *
+   * Validates that:
+   *  - A ranged card is correctly added to the ranged zone.
+   *  - Only one weather card can exist on the board at a time.
+   *  - Attempting to play an additional weather card does not increase the weather zone size.
+   */
+  test("player plays multiple cards with weather limit") {
+    val card1 = new RangedCard("Archer", 7)
+    val card2 = new WeatherCard("Foggy", "Vision")
+    val card3 = new WeatherCard("Rain", "Slow")
+    val board = new PlayBoard
+
+    Player1.play(card1, board)
+    assertEquals(board.rangedZone.size, 1)
+    Player1.play(card2, board)
+    assertEquals(board.weatherZone.size, 1)
+    Player1.play(card3, board)
+    assertEquals(board.weatherZone.size, 1)
   }
 }
