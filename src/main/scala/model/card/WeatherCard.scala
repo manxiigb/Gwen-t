@@ -21,7 +21,7 @@ import model.card.effects.TCardAbility
  * @param name     The name of the weather card.
  * @param ability  The ability or weather effect of the card.
  */
-class WeatherCard(name: String, ability: String) extends abstractCard(name, ability) {
+class WeatherCard(name: String, ability: String) extends AbstractCard(name, ability) {
 
   /**
    * Auxiliary constructor for creating a WeatherCard without an ability.

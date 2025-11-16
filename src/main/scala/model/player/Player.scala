@@ -27,7 +27,7 @@ import model.hand.Hand
  * val player = new Player("Geralt")
  * player.play(someCard)
  * player.steal()
- * println(player.getGems)  // 100
+ * println(player.getGems)  // 2
  * }}}
  *
  * @param name the name of the player.
@@ -35,8 +35,8 @@ import model.hand.Hand
  */
 class Player(private val name: String, private val side: PlayBoard) extends TPlayer {
 
-  /** The player's current number of gems. Starts at 100. */
-  private var gems: Int = 100
+  /** The player's current number of gems. Starts at 2. */
+  private var gems: Int = 2
 
   /** The player's deck of cards. */
   private var deck: Deck = new Deck()

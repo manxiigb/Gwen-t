@@ -1,7 +1,7 @@
 package model.card.unitcards
 
 import model.board.TBoard
-import model.card.{abstractCard, TCard}
+import model.card.{AbstractCard, TCard}
 import model.card.effects.{RefuerzoMoral, VinculoEstrecho, TCardAbility}
 import scala.collection.mutable.ArrayBuffer
 
@@ -18,7 +18,7 @@ import scala.collection.mutable.ArrayBuffer
  * @param ability special ability of the card (default is an empty string if none).
  */
 abstract class AbstractUnitCard(name: String, private var power: Int, ability: String)
-  extends abstractCard(name, ability) {
+  extends AbstractCard(name, ability) {
 
   /** The original base power of the card, used to restore its initial state. */
   private val originalPower: Int = power

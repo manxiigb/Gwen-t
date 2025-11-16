@@ -18,7 +18,7 @@ import model.card.effects.AbstractCardAbility
  * @param name The name of the card.
  * @param ability The description or name of the card's special ability.
  */
-abstract class abstractCard(val name: String, val ability: String)
+abstract class AbstractCard(val name: String, val ability: String)
   extends AbstractCardAbility with TCard {
 
   /**

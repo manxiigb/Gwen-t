@@ -66,7 +66,7 @@ class PlayerTesting extends FunSuite {
    */
   test("Player starts with 100 gems") {
     val player = new Player("Juan")
-    assertEquals(player.getGems, 100)
+    assertEquals(player.getGems, 2)
   }
 
   /**
