@@ -1,4 +1,6 @@
-package model.controller
+package controller.state
+
+import controller.GameController
 
 /**
  * Represents the end of a round within the game flow.
@@ -26,19 +28,15 @@ class EndRound extends GameState {
    * Ends the current round and determines the next state.
    *
    * Steps:
-   * 1. Reset both players' `pass` flags.
-   * 2. Compute and compare total board strength.
-   * 3. Adjust gem counts based on the outcome.
-   * 4. Transition to:
+   * 1. Compute and compare total board strength.
+   * 2. Adjust gem counts based on the outcome.
+   * 3. Transition to:
    *    - `Start` if someone has 0 gems.
    *    - `PlayerTurn` otherwise.
    *
-   * @param context the central game controller handling players, states, and board state.
+   * @param context the central game observer handling players, states, and board state.
    */
   override def end(context: GameController): Unit = {
-    context.playerPass = false
-    context.computerPass = false
-
     val playerStrength = context.combatStrength(context.player)
     val computerStrength = context.combatStrength(context.computer)
 
@@ -57,6 +55,14 @@ class EndRound extends GameState {
     if context.player.getGems == 0 || context.computer.getGems == 0 then
       context.setState(new Start)
     else
+      context.player.getSide.getMeleeZone.getCards.clear()
+      context.player.getSide.getRangedZone.getCards.clear()
+      context.player.getSide.getSiegeZone.getCards.clear()
+      context.player.getSide.getWeatherZone.getCards.clear()
+      context.computer.getSide.getMeleeZone.getCards.clear()
+      context.computer.getSide.getRangedZone.getCards.clear()
+      context.computer.getSide.getSiegeZone.getCards.clear()
+      context.computer.getSide.getWeatherZone.getCards.clear()
       context.setState(new PlayerTurn)
   }
 }

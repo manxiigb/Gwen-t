@@ -10,5 +10,4 @@ import model.board.PlayBoard
  *
  */
 class Bottom extends PlayBoard {
-
 }

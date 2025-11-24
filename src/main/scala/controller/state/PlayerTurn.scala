@@ -1,4 +1,7 @@
-package model.controller
+package controller.state
+
+import controller.GameController
+import controller.state.{ComputerTurn, EndRound, GameState}
 
 /**
  * Represents the human player's turn within the game flow.
@@ -38,34 +41,36 @@ class PlayerTurn extends GameState {
    * Executes the player's automatic action for this turn.
    *
    * Steps:
-   * 1. Draw 10 cards on the first turn, or 3 otherwise.
+   * 1. If the players deck has cards, draw 10 cards on the first turn, or 3 otherwise.
    * 2. Attempt to play a random card.
    * 3. Transition to the next state based on whether the computer has passed.
    *
-   * @param context the main game controller coordinating states and players.
+   * @param context the main game observer coordinating states and players.
    */
   override def play(context: GameController): Unit = {
-    if context.isFirstTurn then {
-      var i = 0
-      while i < 10 do {
-        try
-          context.player.steal()
-          i += 1
-        catch
-          case _: NoSuchElementException =>
+    context.playerPass = false
+    if context.player.getDeck.getDeckCards.nonEmpty then {
+      if context.isFirstTurn then {
+        var i = 0
+        while i < 10 do {
+          try
+            context.player.steal()
+            i += 1
+          catch
+            case _: NoSuchElementException =>
+        }
+      }
+      else {
+        var i = 0
+        while i < 3 do {
+          try
+            context.player.steal()
+            i += 1
+          catch
+            case _: NoSuchElementException =>
+        }
       }
     }
-    else {
-      var i = 0
-      while i < 3 do {
-        try
-          context.player.steal()
-          i += 1
-        catch
-          case _: NoSuchElementException =>
-      }
-    }
-
     val card = context.randomCard(context.player)
 
     card match {
@@ -89,7 +94,7 @@ class PlayerTurn extends GameState {
    * - If the computer has also passed → ends the round.
    * - Otherwise → turn goes to the computer.
    *
-   * @param context the game controller managing state transitions.
+   * @param context the game observer managing state transitions.
    */
   override def pass(context: GameController): Unit = {
     context.playerPass = true

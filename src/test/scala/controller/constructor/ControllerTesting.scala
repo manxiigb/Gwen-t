@@ -1,9 +1,10 @@
-package model.controller.constructor
+package controller.constructor
 
+import controller.state.{PlayerTurn, Start}
+import controller.GameController
 import model.board.side.{Bottom, Top}
 import model.card.unitcards.{MeleeCard, RangedCard, SiegeCard}
 import model.card.{TCard, WeatherCard}
-import model.controller.{GameController, PlayerTurn, Start}
 import munit.FunSuite
 
 class ControllerTesting extends FunSuite {
@@ -196,12 +197,12 @@ class ControllerTesting extends FunSuite {
     assertEquals(strength, 1100)
   }
 
-  test("State transitions maintain controller flags after start()") {
+  test("State transitions maintain observer flags after start()") {
     val controller = new GameController()
 
     controller.start()
 
-    // After start, controller.isFirstTurn should be true (game begins)
+    // After start, observer.isFirstTurn should be true (game begins)
     assert(controller.isFirstTurn)
     assert(!controller.playerPass)
     assert(!controller.computerPass)

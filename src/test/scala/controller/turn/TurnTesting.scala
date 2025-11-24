@@ -1,5 +1,7 @@
-package model.controller
+package controller.turn
 
+import controller.state.{ComputerTurn, EndRound, PlayerTurn, Start}
+import controller.GameController
 import model.board.side.{Bottom, Top}
 import model.card.WeatherCard
 import model.card.unitcards.{MeleeCard, RangedCard, SiegeCard}
@@ -37,7 +39,7 @@ class TurnTesting extends FunSuite {
   /**
    * Verifies that calling start() transitions from Start to PlayerTurn.
    *
-   * Test setup: Creates a fresh controller in Start state.
+   * Test setup: Creates a fresh observer in Start state.
    * Expected behavior: After calling start(), the state should be PlayerTurn.
    */
   test("Start state transitions to PlayerTurn on start()") {

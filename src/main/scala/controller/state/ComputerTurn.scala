@@ -1,5 +1,6 @@
-package model.controller
+package controller.state
 
+import controller.GameController
 import model.card.WeatherCard
 
 /**
@@ -50,7 +51,7 @@ class ComputerTurn extends GameState {
    *   - **If the computer is winning (computerStrength > playerStrength):**
    *       - Attempts to get a random card from hand.
    *       - `Some(weatherCard)`:
-   *            - If the computer has only weather cards, it passes.
+   *            - If the computer has only weather cards, or the computers board has one played, it passes.
    *            - Otherwise plays the weather card, then transitions
    *              either to `ComputerTurn` (if player passed) or `PlayerTurn`.
    *       - `Some(card)`:
@@ -62,32 +63,34 @@ class ComputerTurn extends GameState {
    *   - **If the computer is losing (computerStrength ≤ playerStrength):**
    *       - Attempts to retrieve a weather card via `getWeatherCard`.
    *       - If present: plays it and transitions accordingly.
-   *       - If absent: passes.
+   *       - If absent or already one on board: passes.
    *
-   * @param context the central game controller managing state transitions,
+   * @param context the central game observer managing state transitions,
    *                decks, players, and combat calculations
    */
   override def play(context: GameController): Unit = {
-    if context.isFirstTurn then
-      var i = 0
-      while i < 10 do {
-        try
-          context.computer.steal()
-          i += 1
-        catch
-          case _: NoSuchElementException =>
-      }
-      context.isFirstTurn = false
-    else
-      var i = 0
-      while i < 3 do {
-        try
-          context.computer.steal()
-          i += 1
-        catch
-          case _: NoSuchElementException =>
-      }
-
+    context.computerPass = false
+    if context.computer.getDeck.getDeckCards.nonEmpty then {
+      if context.isFirstTurn then
+        var i = 0
+        while i < 10 do {
+          try
+            context.computer.steal()
+            i += 1
+          catch
+            case _: NoSuchElementException =>
+        }
+        context.isFirstTurn = false
+      else
+        var i = 0
+        while i < 3 do {
+          try
+            context.computer.steal()
+            i += 1
+          catch
+            case _: NoSuchElementException =>
+        }
+    }
     val computerStrength =
       context.combatStrength(context.computer) + context.handStrength(context.computer)
     val playerStrength = context.combatStrength(context.player)
@@ -98,22 +101,15 @@ class ComputerTurn extends GameState {
         case Some(w: WeatherCard) =>
           if context.onlyWeather(context.computer) then
             pass(context)
+          if context.weatherActive(context.computer) then
+            pass(context)
           else
             context.computer.play(w)
-            if context.playerPass then
-              context.setState(new ComputerTurn)
-            else
-              context.setState(new PlayerTurn)
+            context.setState(new PlayerTurn)
 
         case Some(c) =>
           context.computer.play(c)
-          if context.playerPass then
-            if context.computer.getHand.getHandCards.isEmpty then
-              pass(context)
-            else
-              context.setState(new ComputerTurn)
-          else
-            context.setState(new PlayerTurn)
+          context.setState(new PlayerTurn)
 
         case None =>
           pass(context)
@@ -122,10 +118,10 @@ class ComputerTurn extends GameState {
     else
       context.getWeatherCard(context.computer) match {
         case Some(w) =>
-          context.computer.play(w)
-          if context.playerPass then
-            context.setState(new ComputerTurn)
+          if context.weatherActive(context.computer) then
+            pass(context)
           else
+            context.computer.play(w)
             context.setState(new PlayerTurn)
 
         case None =>
@@ -141,7 +137,7 @@ class ComputerTurn extends GameState {
    *   - If both players have passed, transitions to `EndRound`.
    *   - Otherwise transitions to the player's turn (`PlayerTurn`).
    *
-   * @param context the main game controller responsible for state management
+   * @param context the main game observer responsible for state management
    */
   override def pass(context: GameController): Unit = {
     context.computerPass = true

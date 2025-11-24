@@ -1,5 +1,6 @@
-package model.controller
+package controller.state
 
+import controller.GameController
 import model.exceptions.InvalidTransitionException
 
 /**
@@ -46,7 +47,7 @@ class GameState protected() {
    * Changes the current state of the game by delegating to the
    * [[GameController]].
    *
-   * @param context the running game controller
+   * @param context the running game observer
    * @param state the new state to transition into
    */
   def changeState(context: GameController, state: GameState): Unit = {
@@ -59,7 +60,7 @@ class GameState protected() {
    * By default, this action is not valid in this state and will throw
    * an exception unless overridden by a subclass.
    *
-   * @param context the running game controller
+   * @param context the running game observer
    * @throws InvalidTransitionException always, unless overridden
    */
   def play(context: GameController): Unit = {
@@ -72,7 +73,7 @@ class GameState protected() {
    * Invalid by default. Concrete states may override this method if
    * they support starting the game.
    *
-   * @param context the running game controller
+   * @param context the running game observer
    * @throws InvalidTransitionException always, unless overridden
    */
   def start(context: GameController): Unit = {
@@ -85,7 +86,7 @@ class GameState protected() {
    * Invalid by default. Concrete states override this when supporting
    * end-of-round or end-of-game transitions.
    *
-   * @param context the running game controller
+   * @param context the running game observer
    * @throws InvalidTransitionException always, unless overridden
    */
   def end(context: GameController): Unit = {
@@ -98,7 +99,7 @@ class GameState protected() {
    * Invalid by default. States that allow passing (e.g., `PlayerTurn`
    * or `ComputerTurn`) must override this method.
    *
-   * @param context the running game controller
+   * @param context the running game observer
    * @throws InvalidTransitionException always, unless overridden
    */
   def pass(context: GameController): Unit = {

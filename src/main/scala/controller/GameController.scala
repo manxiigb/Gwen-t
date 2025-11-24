@@ -1,16 +1,17 @@
-package model.controller
+package controller
 
+import controller.observer.BaseSubject
 import model.board.side.*
 import model.card.TCard
 import model.card.unitcards.{MeleeCard, RangedCard, SiegeCard}
 import model.card.WeatherCard
 import model.exceptions.InvalidTransitionException
 import model.player.Player
-
+import controller.state._
 import scala.util.Random
 
 /**
- * Main controller responsible for managing the game flow, player turns,
+ * Main observer responsible for managing the game flow, player turns,
  * card interactions, and the global game state.
  *
  * The `GameController` serves as the central coordinator of the game logic.
@@ -27,22 +28,11 @@ import scala.util.Random
  * - Handle invalid state transitions gracefully by catching
  *   [[InvalidTransitionException]].
  *
- * ## Game Flow
- * - The controller starts in the `Start` state.
- * - From there, transitions between `PlayerTurn`, `ComputerTurn`,
- *   and `EndRound` depend on player actions.
- * - The controller also tracks whether players have passed and whether
- *   the game is in the first turn of the round.
- *
- * ## Deck Initialization
- * Upon creation, the controller automatically generates a 25-card deck
- * for each player:
- * - ~20% Weather cards.
- * - ~80% Unit cards (Melee, Ranged, Siege).
- * - Unit cards may contain abilities (Refuerzo Moral, Vinculo Estrecho),
- *   or no ability at all.
+ * ## Console integration
+ * - `GameController` is also a Subject[String] (via BaseSubject[String]).
+ * - Call `run()` to enter a console-read loop: each input line is `notifyObservers`.
  */
-class GameController {
+class GameController extends BaseSubject[GameState] {
 
   /** Current game state (Start, PlayerTurn, ComputerTurn, EndRound, etc.). */
   var state: GameState = new Start
@@ -72,6 +62,7 @@ class GameController {
    */
   def setState(state: GameState): Unit = {
     this.state = state
+    notifyObservers(state)
   }
 
   /**
@@ -171,6 +162,20 @@ class GameController {
       case w: WeatherCard => w
     }
   }
+
+  /**
+   * Checks if weather effects are currently active for a player.
+   *
+   * Weather effects in Gwent can affect combat calculations by modifying
+   * the strength of cards on the board. This method determines whether
+   * any weather cards are present in the player's weather zone.
+   *
+   * @param p the player whose weather zone will be checked
+   * @return true if the player's weather zone contains at least one card,
+   *         false if the weather zone is empty
+  */
+  def weatherActive(p: Player): Boolean =
+    p.getSide.getWeatherZone.getCards.nonEmpty
 
   /**
    * Returns a random card from the player's hand, if any exist.

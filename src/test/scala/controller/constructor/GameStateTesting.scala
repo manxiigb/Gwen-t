@@ -1,5 +1,7 @@
-package model.controller.constructor
+package controller.constructor
 
+import controller.state.{ComputerTurn, EndRound, PlayerTurn, Start}
+import controller.GameController
 import model.board.side.{Bottom, Top}
 import model.card.unitcards.{MeleeCard, RangedCard, SiegeCard}
 import model.card.WeatherCard
@@ -102,7 +104,7 @@ class GameStateTesting extends FunSuite {
     assertEquals(controller.player.getHand.getHandCards.length, 0)
   }
 
-  test("PlayerTurn pass() sets controller.playerPass flag via controller.pass()") {
+  test("PlayerTurn pass() sets observer.playerPass flag via observer.pass()") {
     val controller = new GameController()
     controller.setState(new PlayerTurn())
 
@@ -167,7 +169,7 @@ class GameStateTesting extends FunSuite {
     assertEquals(controller.computer.getHand.getHandCards.length, 3)
   }
 
-  test("ComputerTurn pass() sets controller.computerPass via controller.pass()") {
+  test("ComputerTurn pass() sets observer.computerPass via observer.pass()") {
     val controller = new GameController()
     controller.setState(new ComputerTurn())
 
