@@ -5,7 +5,6 @@ import controller.GameController
 import model.board.side.{Bottom, Top}
 import model.card.unitcards.{MeleeCard, RangedCard, SiegeCard}
 import model.card.WeatherCard
-import model.controller.*
 import model.exceptions.InvalidTransitionException
 import munit.FunSuite
 

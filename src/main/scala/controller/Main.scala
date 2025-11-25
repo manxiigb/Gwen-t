@@ -3,8 +3,6 @@ package controller
 import controller.observer.Observer
 import controller.observer.Subject
 import controller.state._
-import model.card.TCard
-
 /**
  * Main entry point for the Gwent card game application.
  *
@@ -90,12 +88,11 @@ object Main extends Observer[GameState]:
 
     // Check if the response is an EndRound state
     else if response.isInstanceOf[EndRound] then
-      val playerStrength = controller.combatStrength(controller.player)
-      val computerStrength = controller.combatStrength(controller.computer)
-      controller.end()
-      printRoundResult(controller, playerStrength, computerStrength)
+      val proxy = new EndRoundProxy(controller)
+      proxy.endRoundState()
 
     // Check if the response is a Start state (game ended)
+    // Calls proxy to first print the round results, then prints the playerTurn input  
     else if response.isInstanceOf[Start] then
       printGameWinner(controller)
       running = false
@@ -130,7 +127,7 @@ object Main extends Observer[GameState]:
    * @param playerStrength the total strength of the player in the final turn
    * @param computerStrength the total strength of the computer in the final turn
    */
-  private def printRoundResult(controller: GameController, playerStrength: Int, computerStrength: Int): Unit =
+  def printRoundResult(controller: GameController, playerStrength: Int, computerStrength: Int): Unit =
     println()
     println("-" * 25 + "Round Ended" + "-" * 25)
 

@@ -1,6 +1,5 @@
 package model.card
 
-import model.card.WeatherCard
 import model.card.unitcards._
 import model.board.PlayBoard
 import munit.FunSuite

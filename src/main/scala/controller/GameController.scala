@@ -9,6 +9,7 @@ import model.exceptions.InvalidTransitionException
 import model.player.Player
 import controller.state._
 import scala.util.Random
+import controller.factory._
 
 /**
  * Main observer responsible for managing the game flow, player turns,
@@ -202,141 +203,22 @@ class GameController extends BaseSubject[GameState] {
     }
 
   /**
-   * Initializes both player and computer decks with randomized card distributions.
+   * Initializes both decks using factories and the deck builder.
    *
-   * Deck composition:
-   * - ~20% Weather cards
-   * - ~80% Unit cards (Melee, Ranged, Siege)
-   *
-   * Some unit cards may include abilities such as Tight Bond or Moral Boost.
+   * Builds a 25-card deck for the player and another for the computer
+   * using `DeckFactory` and `DeckBuilder`, then copies all generated
+   * cards into each player's actual deck.
    */
   private def initializeDecks(): Unit = {
-    val random = new Random()
+    val unitFactory = new UnitCardFactory()
+    val weatherFactory = new WeatherCardFactory()
 
-    val meleeNames = Array(
-      "Infantry", "Swordsman", "Warrior", "Knight", "Berserker",
-      "Guardian", "Defender", "Champion", "Veteran", "Footman"
-    )
+    val deckFactory = new DeckFactory(unitFactory, weatherFactory)
 
-    val rangedNames = Array(
-      "Archer", "Crossbowman", "Longbowman", "Marksman", "Hunter",
-      "Sniper", "Scout", "Ranger", "Bowman", "Sharpshooter"
-    )
+    val playerDeck = DeckBuilder.build(deckFactory, 25, Random)
+    val computerDeck = DeckBuilder.build(deckFactory, 25, Random)
 
-    val siegeNames = Array(
-      "Catapult", "Trebuchet", "Ballista", "Cannon", "Ram",
-      "Bombard", "Siege Tower", "Mangonel", "Onager", "Mortar"
-    )
-
-    initializeDeckForPlayer(player, "Player", meleeNames, rangedNames, siegeNames, random)
-    initializeDeckForPlayer(computer, "Comp", meleeNames, rangedNames, siegeNames, random)
-  }
-
-  /**
-   * Builds a 25-card deck for a specific player.
-   *
-   * @param targetPlayer the player receiving the deck
-   * @param prefix name prefix used for card titles
-   * @param meleeNames list of melee card names
-   * @param rangedNames list of ranged card names
-   * @param siegeNames list of siege card names
-   * @param random random generator used for selection
-   */
-  private def initializeDeckForPlayer(
-                                       targetPlayer: Player,
-                                       prefix: String,
-                                       meleeNames: Array[String],
-                                       rangedNames: Array[String],
-                                       siegeNames: Array[String],
-                                       random: Random
-                                     ): Unit = {
-    for (_ <- 1 to 25) {
-      val cardCategory = random.nextInt(10)
-
-      val card: TCard =
-        if cardCategory < 2 then
-          // 20% chance -> Weather card
-          val ability = getRandomWeatherAbility(random)
-          ability match {
-            case "Escarcha Mordiente" => new WeatherCard("Biting Frost", ability)
-            case "Niebla Impenetrable" => new WeatherCard("Impenetrable Fog", ability)
-            case "Lluvia Torrencial" => new WeatherCard("Torrential Rain", ability)
-            case "Clima Despejado" => new WeatherCard("Clear Skies", ability)
-            case _ => new WeatherCard("Unknown Weather", ability)
-          }
-        else
-          // 80% chance -> Unit card
-          random.nextInt(3) match {
-            case 0 => createMeleeCard(meleeNames, random)
-            case 1 => createRangedCard(rangedNames, random)
-            case 2 => createSiegeCard(siegeNames, random)
-          }
-
-      targetPlayer.getDeck.getDeckCards += card
-    }
-  }
-
-  /**
-   * Creates a melee-type unit card with randomized name, power, and ability.
-   */
-  private def createMeleeCard(names: Array[String], random: Random): MeleeCard = {
-    val name = names(random.nextInt(names.length))
-    val power = random.nextInt(10) + 1
-    val ability = getRandomUnitAbility(name, random)
-    if ability.isEmpty then new MeleeCard(name, power)
-    else new MeleeCard(name, power, ability)
-  }
-
-  /**
-   * Creates a ranged-type unit card with randomized name, power, and ability.
-   */
-  private def createRangedCard(names: Array[String], random: Random): RangedCard = {
-    val name = names(random.nextInt(names.length))
-    val power = random.nextInt(8) + 1
-    val ability = getRandomUnitAbility(name, random)
-    if ability.isEmpty then new RangedCard(name, power)
-    else new RangedCard(name, power, ability)
-  }
-
-  /**
-   * Creates a siege-type unit card with randomized name, power, and ability.
-   */
-  private def createSiegeCard(names: Array[String], random: Random): SiegeCard = {
-    val name = names(random.nextInt(names.length))
-    val power = random.nextInt(6) + 1
-    val ability = getRandomUnitAbility(name, random)
-    if ability.isEmpty then new SiegeCard(name, power)
-    else new SiegeCard(name, power, ability)
-  }
-
-  /**
-   * Selects a random weather ability name.
-   *
-   * @return one of the predefined weather ability types.
-   */
-  private def getRandomWeatherAbility(random: Random): String = {
-    val abilities = Array(
-      "Escarcha Mordiente",
-      "Niebla Impenetrable",
-      "Lluvia Torrencial",
-      "Clima Despejado"
-    )
-    abilities(random.nextInt(abilities.length))
-  }
-
-  /**
-   * Returns a random unit-card ability or an empty string (meaning no ability).
-   *
-   * Probabilities:
-   * - 50% chance → no ability
-   * - 25% chance → Moral Boost
-   * - 25% chance → Tight Bond
-   */
-  private def getRandomUnitAbility(cardName: String, random: Random): String = {
-    random.nextInt(4) match {
-      case 0 => "Refuerzo Moral"
-      case 1 => "Vinculo Estrecho"
-      case _ => ""
-    }
+    playerDeck.getDeckCards.foreach(card => player.getDeck.getDeckCards += card)
+    computerDeck.getDeckCards.foreach(card => computer.getDeck.getDeckCards += card)
   }
 }

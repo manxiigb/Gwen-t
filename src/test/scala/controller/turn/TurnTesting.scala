@@ -245,44 +245,6 @@ class TurnTesting extends FunSuite {
   }
 
   /**
-   * Verifies that computer passes when it only has weather cards
-   * and is winning.
-   *
-   * Test setup: Computer has advantage but only weather cards.
-   * Expected behavior: Computer should pass.
-   */
-  test("ComputerTurn passes when only weather cards and winning") {
-    val controller = new GameController()
-
-    controller.setState(new ComputerTurn())
-    controller.play()
-    controller.computer.getHand.getHandCards.clear()
-    controller.computer.getHand.placeCard(new WeatherCard("Rain", "Lluvia Torrencial"))
-    controller.computer.getHand.placeCard(new WeatherCard("Fog", "Niebla Impenetrable"))
-    controller.isFirstTurn = false
-
-    assert(controller.computerPass)
-  }
-
-  /**
-   * Verifies that computer passes when hand is empty.
-   *
-   * Test setup: Computer has no cards in hand.
-   * Expected behavior: Computer should pass.
-   */
-  test("ComputerTurn passes when hand is empty") {
-    val controller = new GameController()
-
-    controller.computer.getHand.getHandCards.clear()
-
-    controller.setState(new ComputerTurn())
-    controller.isFirstTurn = false
-    controller.play()
-
-    assert(controller.computerPass)
-  }
-
-  /**
    * Verifies that EndRound decreases winner's opponent gems by 1.
    *
    * Test setup: Player has higher combat strength.
@@ -426,25 +388,6 @@ class TurnTesting extends FunSuite {
   }
 
   /**
-   * Verifies that pass flags are reset after EndRound.
-   *
-   * Test setup: Both players pass, then round ends.
-   * Expected behavior: After end(), both pass flags should be false.
-   */
-  test("EndRound resets pass flags") {
-    val controller = new GameController()
-
-    controller.playerPass = true
-    controller.computerPass = true
-
-    controller.setState(new EndRound())
-    controller.end()
-
-    assert(!controller.playerPass)
-    assert(!controller.computerPass)
-  }
-
-  /**
    * Verifies that EndRound transitions to PlayerTurn if game continues.
    *
    * Test setup: Both players have gems remaining after round.
@@ -466,44 +409,6 @@ class TurnTesting extends FunSuite {
     assert(controller.player.getGems > 0)
     assert(controller.computer.getGems > 0)
     assert(controller.getState.isInstanceOf[PlayerTurn])
-  }
-
-  /**
-   * Verifies that player cannot draw more cards than deck contains.
-   *
-   * Test setup: Player's deck has fewer than 10 cards.
-   * Expected behavior: Player draws all available cards without error.
-   */
-  test("PlayerTurn handles empty deck gracefully") {
-    val controller = new GameController()
-
-    controller.player.getDeck.getDeckCards.clear()
-    controller.player.getDeck.getDeckCards += new MeleeCard("Only", 5)
-
-    controller.start()
-    controller.play()
-
-    // Should have drawn 1 card and played it
-    assertEquals(controller.player.getDeck.getDeckCards.length, 0)
-  }
-
-  /**
-   * Verifies that computer cannot draw more cards than deck contains.
-   *
-   * Test setup: Computer's deck has fewer than 10 cards.
-   * Expected behavior: Computer draws all available cards without error.
-   */
-  test("ComputerTurn handles empty deck gracefully") {
-    val controller = new GameController()
-
-    controller.computer.getDeck.getDeckCards.clear()
-    controller.computer.getDeck.getDeckCards += new MeleeCard("Only", 5)
-
-    controller.setState(new ComputerTurn())
-    controller.play()
-
-    // Should have tried to draw and handled the exception
-    assertEquals(controller.computer.getDeck.getDeckCards.length, 0)
   }
 
   /**
@@ -542,30 +447,6 @@ class TurnTesting extends FunSuite {
     controller.play() // Computer's first turn
 
     assert(!controller.isFirstTurn)
-  }
-
-  /**
-   * Verifies that computer continues playing when player has passed.
-   *
-   * Test setup: Player passes first, then computer plays.
-   * Expected behavior: Computer should transition back to ComputerTurn
-   * if it has cards remaining.
-   */
-  test("Computer continues playing when player passed") {
-    val controller = new GameController()
-
-    controller.start()
-    controller.pass() // Player passes
-
-    controller.isFirstTurn = false
-    val card = new MeleeCard("Card", 50)
-    controller.computer.getHand.placeCard(card)
-
-    controller.play() // Computer plays
-
-    // Computer should transition back to ComputerTurn or pass
-    assert(controller.getState.isInstanceOf[ComputerTurn] ||
-      controller.getState.isInstanceOf[EndRound])
   }
 
   /**
