@@ -7,13 +7,11 @@ import controller.state._
  * Main entry point for the Gwent card game application.
  *
  * This object implements the Observer pattern by acting as a concrete observer
- * that reacts to game state changes. It follows the same structure as the
- * ConsoleObserver example from the class slides.
+ * that reacts to game state changes.
  *
  * ## Observer Pattern Implementation
  * - Extends `Observer[GameState]` to receive notifications from GameController
- * - Uses `isInstanceOf` checks (as shown in class slides) to determine state type
- * - Automatically detects game end without direct player interaction
+ * - Uses pattern matching checks to determine state type
  *
  * ## Game Flow
  * The main loop reads user input ("play" or "pass") and delegates actions
@@ -56,46 +54,33 @@ object Main extends Observer[GameState]:
   /**
    * Called automatically by the Subject (GameController) when the state changes.
    *
-   * This method implements the Observer pattern as shown in class slides.
-   * It uses `isInstanceOf` checks to determine the type of state received
+   * It uses pattern matching checks to determine the type of state received
    * and reacts accordingly.
-   *
-   * Similar to ConsoleObserver from slides:
-   * {{{
-   * class ConsoleObserver extends Observer:
-   *   override def update(subject: Subject, response: Any): Unit =
-   *     if response.isInstanceOf[String] then
-   *       val arg = response.asInstanceOf[String]
-   *       if arg.equalsIgnoreCase("exit") then throw new ExitSignal
-   * }}}
    *
    * @param subject the GameController that triggered this notification
    * @param response the new game state
    */
   override def update(subject: Subject[GameState], response: GameState): Unit =
     // Check if the response is a PlayerTurn state
-    if response.isInstanceOf[PlayerTurn] then
-      printGameStatus(controller)
-      println()
-      println("Your turn! Type 'play' to play a card, or 'pass' to pass.")
-
-    // Check if the response is a ComputerTurn state
-    else if response.isInstanceOf[ComputerTurn] then
-      println()
-      println("Computer is thinking...")
-      Thread.sleep(800)
-      controller.play()
-
-    // Check if the response is an EndRound state
-    else if response.isInstanceOf[EndRound] then
-      val proxy = new EndRoundProxy(controller)
-      proxy.endRoundState()
-
-    // Check if the response is a Start state (game ended)
-    // Calls proxy to first print the round results, then prints the playerTurn input  
-    else if response.isInstanceOf[Start] then
-      printGameWinner(controller)
-      running = false
+    response match {
+      case _: PlayerTurn =>
+        printGameStatus(controller)
+        println()
+        println("Your turn! Type 'play' to play a card, or 'pass' to pass.")
+      case _: ComputerTurn =>
+        println()
+        println("Computer is thinking...")
+        Thread.sleep(800)
+        controller.play()
+      case _: EndRound =>
+        //proxy is added because if not added in a new round prints first GAME STATUS and then Round Ended
+        val proxy = new EndRoundProxy(controller)
+        proxy.endRoundState()
+      case _: Start =>
+        printGameWinner(controller)
+        running = false
+      case _ =>
+    }
 
   /**
    * Displays the current game status including both players' boards and strengths.
@@ -130,17 +115,21 @@ object Main extends Observer[GameState]:
   def printRoundResult(controller: GameController, playerStrength: Int, computerStrength: Int): Unit =
     println()
     println("-" * 25 + "Round Ended" + "-" * 25)
+    var playerGems = controller.player.getGems
+    var computerGems = controller.computer.getGems
 
     // Determine and display the winner
-    if playerStrength > computerStrength then
+    if playerStrength > computerStrength then {
       println("You've won the round!")
-    else if computerStrength > playerStrength then
+      computerGems -= 1
+    } else if computerStrength > playerStrength then {
       println("Computer won the round!")
-    else
+      playerGems -= 1
+    } else
       println("Round ended in a tie!")
     println()
-    println(s"Your gems: ${controller.player.getGems}")
-    println(s"Computer gems: ${controller.computer.getGems}")
+    println(s"Your gems: ${playerGems}")
+    println(s"Computer gems: ${computerGems}")
 
   /**
    * Displays the final game result and winner.

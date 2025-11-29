@@ -37,6 +37,7 @@ class EndRound extends GameState {
    * @param context the central game observer handling players, states, and board state.
    */
   override def end(context: GameController): Unit = {
+    context.isFirstTurn = true
     val playerStrength = context.combatStrength(context.player)
     val computerStrength = context.combatStrength(context.computer)
 

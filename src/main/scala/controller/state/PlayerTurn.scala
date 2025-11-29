@@ -2,6 +2,7 @@ package controller.state
 
 import controller.GameController
 import controller.state.{ComputerTurn, EndRound, GameState}
+import model.card.WeatherCard
 
 /**
  * Represents the human player's turn within the game flow.
@@ -58,6 +59,7 @@ class PlayerTurn extends GameState {
             i += 1
           catch
             case _: NoSuchElementException =>
+              i+=1
         }
       }
       else {
@@ -68,12 +70,19 @@ class PlayerTurn extends GameState {
             i += 1
           catch
             case _: NoSuchElementException =>
+              i+=1
         }
       }
     }
     val card = context.randomCard(context.player)
 
     card match {
+      case Some(w: WeatherCard) =>
+        if context.weatherActive(context.player) then
+          pass(context)
+        else
+          context.player.play(w)
+          context.setState(new ComputerTurn)
       case Some(c) =>
         context.player.play(c)
         if context.computerPass then

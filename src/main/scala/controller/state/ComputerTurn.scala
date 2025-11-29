@@ -79,6 +79,7 @@ class ComputerTurn extends GameState {
             i += 1
           catch
             case _: NoSuchElementException =>
+              i += 1
         }
         context.isFirstTurn = false
       else
@@ -89,6 +90,7 @@ class ComputerTurn extends GameState {
             i += 1
           catch
             case _: NoSuchElementException =>
+              i += 1
         }
     }
     val computerStrength =
