@@ -3,8 +3,14 @@ This is a simulation of the game Gwent, where there is 2 playes, a board, and ca
 
 The program uses double dispatch to play in board, so when each card is placed calls a function called "PlayIn" that uses double dispatch to know in which zone the card should be placed. It also uses double dispatch to apply the effect in cards, so when a card with effects is placed, it calls a funcion called "abilityEffect" that uses this to know what effect should be applied to each cards.
 
-It has various testings to complete a 94% coverage and to assure the game works when something odd happens.
-
 It is organized by packages, so it's easy to know where its each class and their similars.
 
-It has a controller, but it's not yet completed.
+It has a controller, and a main object for giving the chance to actually play this simplified version.
+
+In this version, you play against the computer always, with a deck of 25 random cards, and neither you or the computer can chose the card you want to play.
+
+It counts with Factory, Observer, Proxy and State design patterns.
+
+The game automatically knows when to finish a round/game.
+
+Hope you enjoy!
