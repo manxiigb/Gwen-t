@@ -1,0 +1,327 @@
+@startuml
+'Class Diagram - Card Game System Architecture
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+' ============== BOARD PACKAGE ==============
+package "model.board" {
+
+    interface TBoard {
+        +playIn(c: TCard): Any
+        +playInMeleeZone(mc: MeleeCard): Any
+        +playInSiegeZone(sc: SiegeCard): Any
+        +playInRangedZone(rc: RangedCard): Any
+        +playInWeather(w: WeatherCard): Any
+        +getMeleeZone(): MeleeZone
+        +getRangedZone(): RangedZone
+        +getSiegeZone(): SiegeZone
+        +getWeatherZone(): WeatherZone
+    }
+
+    class PlayBoard {
+        #meleeZone: MeleeZone
+        -rangedZone: RangedZone
+        -siegeZone: SiegeZone
+        -weatherZone: WeatherZone
+        +getMeleeZone(): MeleeZone
+        +getRangedZone(): RangedZone
+        +getSiegeZone(): SiegeZone
+        +getWeatherZone(): WeatherZone
+        +playIn(c: TCard): Unit
+        +playInMeleeZone(mc: MeleeCard): Unit
+        +playInRangedZone(rc: RangedCard): Unit
+        +playInSiegeZone(sc: SiegeCard): Unit
+        +playInWeather(w: WeatherCard): Unit
+        +getAllCombatCards(): ArrayBuffer[TCard]
+    }
+
+    package "model.board.side" {
+        class Top {
+        }
+
+        class Bottom {
+        }
+    }
+
+    package "model.board.zone" {
+        class MeleeZone {
+            +addCard(card: MeleeCard): Unit
+            +getCards(): ArrayBuffer[MeleeCard]
+            +getLength(): Int
+        }
+
+        class RangedZone {
+            +addCard(card: RangedCard): Unit
+            +getCards(): ArrayBuffer[RangedCard]
+            +getLength(): Int
+        }
+
+        class SiegeZone {
+            +addCard(card: SiegeCard): Unit
+            +getCards(): ArrayBuffer[SiegeCard]
+            +getLength(): Int
+        }
+
+        class WeatherZone {
+            +addCard(card: WeatherCard): Unit
+            +getCards(): ArrayBuffer[WeatherCard]
+            +getLength(): Int
+        }
+    }
+}
+
+' ============== CARD PACKAGE ==============
+package "model.card" {
+
+    interface TCard {
+        +getName(): String
+        +play(board: TBoard): Unit
+        +abilityEffect(board: TBoard): Unit
+        +acceptAbility(ability: TCardAbility, board: TBoard): Unit
+        +restorePower(): Unit
+    }
+
+    abstract class abstractCard {
+        #name: String
+        #ability: String
+        +getName(): String
+        +getAbility(): String
+        +acceptAbility(ability: TCardAbility, board: TBoard): Unit
+        +restorePower(): Unit
+        +equals(other: Any): Boolean
+    }
+
+    class WeatherCard {
+        +WeatherCard(name: String, ability: String)
+        +WeatherCard(name: String)
+        +play(board: TBoard): Unit
+        +acceptAbility(ability: TCardAbility, board: TBoard): Unit
+        +abilityEffect(board: TBoard): Unit
+        +escarchaMordiente(board: TBoard): Unit
+        +nieblaImpenetrable(board: TBoard): Unit
+        +lluviaTorrencial(board: TBoard): Unit
+        +climaDespejado(board: TBoard): Unit
+        +applyToMeleeCard(card: MeleeCard, board: TBoard): Unit
+        +applyToRangedCard(card: RangedCard, board: TBoard): Unit
+        +applyToSiegeCard(card: SiegeCard, board: TBoard): Unit
+        +applyToWeatherCard(card: WeatherCard, board: TBoard): Unit
+        +toString(): String
+    }
+
+    package "model.card.unitcards" {
+        abstract class UnitCard {
+            #power: Int
+            #originalPower: Int
+            +getPower(): Int
+            +setPower(newPower: Int): Unit
+            +getOriginalPower(): Int
+            +restorePower(): Unit
+        }
+
+        class MeleeCard {
+            +MeleeCard(name: String, power: Int, ability: String)
+            +MeleeCard(name: String, power: Int)
+            +play(board: TBoard): Unit
+            +acceptAbility(ability: TCardAbility, board: TBoard): Unit
+            +abilityEffect(board: TBoard): Unit
+            +toString(): String
+        }
+
+        class RangedCard {
+            +RangedCard(name: String, power: Int, ability: String)
+            +RangedCard(name: String, power: Int)
+            +play(board: TBoard): Unit
+            +acceptAbility(ability: TCardAbility, board: TBoard): Unit
+            +abilityEffect(board: TBoard): Unit
+            +toString(): String
+        }
+
+        class SiegeCard {
+            +SiegeCard(name: String, power: Int, ability: String)
+            +SiegeCard(name: String, power: Int)
+            +play(board: TBoard): Unit
+            +acceptAbility(ability: TCardAbility, board: TBoard): Unit
+            +abilityEffect(board: TBoard): Unit
+            +toString(): String
+        }
+    }
+
+    package "model.card.effects" {
+        interface TCardAbility {
+            +abilityEffect(board: TBoard): Unit
+            +applyToMeleeCard(card: MeleeCard, board: TBoard): Unit
+            +applyToRangedCard(card: RangedCard, board: TBoard): Unit
+            +applyToSiegeCard(card: SiegeCard, board: TBoard): Unit
+            +applyToWeatherCard(card: WeatherCard, board: TBoard): Unit
+            +escarchaMordiente(board: TBoard): Unit
+            +nieblaImpenetrable(board: TBoard): Unit
+            +lluviaTorrencial(board: TBoard): Unit
+            +climaDespejado(board: TBoard): Unit
+            +refuerzoMoral(board: TBoard): Unit
+            +vinculoEstrecho(board: TBoard): Unit
+        }
+
+        abstract class AbstractCardAbility {
+            +abilityEffect(board: TBoard): Unit
+            +applyToMeleeCard(card: MeleeCard, board: TBoard): Unit
+            +applyToRangedCard(card: RangedCard, board: TBoard): Unit
+            +applyToSiegeCard(card: SiegeCard, board: TBoard): Unit
+            +applyToWeatherCard(card: WeatherCard, board: TBoard): Unit
+            +escarchaMordiente(board: TBoard): Unit
+            +nieblaImpenetrable(board: TBoard): Unit
+            +lluviaTorrencial(board: TBoard): Unit
+            +climaDespejado(board: TBoard): Unit
+            +refuerzoMoral(board: TBoard): Unit
+            +vinculoEstrecho(board: TBoard): Unit
+        }
+
+        class RefuerzoMoral {
+            +applyToMeleeCard(card: MeleeCard, board: TBoard): Unit
+            +applyToRangedCard(card: RangedCard, board: TBoard): Unit
+            +applyToSiegeCard(card: SiegeCard, board: TBoard): Unit
+        }
+
+        class VinculoEstrecho {
+            -name: String
+            +VinculoEstrecho(name: String)
+            +applyToMeleeCard(card: MeleeCard, board: TBoard): Unit
+            +applyToRangedCard(card: RangedCard, board: TBoard): Unit
+            +applyToSiegeCard(card: SiegeCard, board: TBoard): Unit
+        }
+    }
+}
+
+' ============== PLAYER PACKAGE ==============
+package "model.player" {
+
+    interface TPlayer {
+        +getName(): String
+        +getGems(): Int
+        +getDeck(): Deck
+        +getHand(): Hand
+        +getSide(): PlayBoard
+        +play(card: TCard): Unit
+        +steal(): Unit
+        +setGems(newGems: Int): Unit
+    }
+
+    class Player {
+        -name: String
+        -side: PlayBoard
+        -gems: Int
+        -deck: Deck
+        -hand: Hand
+        +Player(name: String, side: PlayBoard)
+        +Player(name: String)
+        +getName(): String
+        +getGems(): Int
+        +getDeck(): Deck
+        +getHand(): Hand
+        +getSide(): PlayBoard
+        +play(c: TCard): Unit
+        +steal(): Unit
+        +setGems(newGems: Int): Unit
+    }
+}
+
+' ============== DECK PACKAGE ==============
+package "model.deck" {
+    class Deck {
+        #deckCards: ArrayBuffer[TCard]
+        +stealCard(): TCard
+        +getDeckCards(): ArrayBuffer[TCard]
+    }
+}
+
+' ============== HAND PACKAGE ==============
+package "model.hand" {
+    class Hand {
+        #handCards: ArrayBuffer[TCard]
+        +getHandCards(): ArrayBuffer[TCard]
+        +playCard(c: TCard, board: PlayBoard): Unit
+        +placeCard(c: TCard): Unit
+    }
+}
+
+' ============== RELATIONSHIPS ==============
+
+' Board relationships
+TBoard <|.. PlayBoard
+PlayBoard <|-- Top
+PlayBoard <|-- Bottom
+PlayBoard *-- MeleeZone
+PlayBoard *-- RangedZone
+PlayBoard *-- SiegeZone
+PlayBoard *-- WeatherZone
+
+' Card relationships
+TCard <|.. abstractCard
+abstractCard <|-- WeatherCard
+abstractCard <|-- UnitCard
+UnitCard <|-- MeleeCard
+UnitCard <|-- RangedCard
+UnitCard <|-- SiegeCard
+
+' Card effects relationships
+TCardAbility <|.. AbstractCardAbility
+abstractCard ..|> AbstractCardAbility : implements
+AbstractCardAbility <|-- RefuerzoMoral
+AbstractCardAbility <|-- VinculoEstrecho
+
+' Player relationships
+TPlayer <|.. Player
+Player *-- Deck
+Player *-- Hand
+Player o-- PlayBoard
+
+' Hand and Deck relationships with cards
+Deck o-- TCard : contains
+Hand o-- TCard : contains
+
+' Dependencies
+Hand ..> PlayBoard : uses
+WeatherCard ..> TBoard : uses
+MeleeCard ..> TBoard : uses
+RangedCard ..> TBoard : uses
+SiegeCard ..> TBoard : uses
+TCardAbility ..> TBoard : uses
+TCardAbility ..> MeleeCard : applies to
+TCardAbility ..> RangedCard : applies to
+TCardAbility ..> SiegeCard : applies to
+TCardAbility ..> WeatherCard : applies to
+
+' Notes
+note right of abstractCard
+  Abstract class that implements
+  both TCard and AbstractCardAbility
+  (multiple inheritance pattern)
+end note
+
+note right of WeatherCard
+  Abilities:
+  - Escarcha Mordiente (Melee → 1)
+  - Niebla Impenetrable (Ranged → 1)
+  - Lluvia Torrencial (Siege → 1)
+  - Clima Despejado (Clear all)
+end note
+
+note right of RefuerzoMoral
+  Increases power of all
+  allied units in same row by +1
+  (cumulative effect)
+end note
+
+note right of VinculoEstrecho
+  Doubles power of all cards
+  with matching name
+end note
+
+note left of Player
+  Initial state:
+  - gems = 100
+  - empty deck
+  - empty hand
+end note
+
+@enduml
